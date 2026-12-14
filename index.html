@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relief · Terrain to STL</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:5vh 4vw;background:#f6f4ed;color:#183e38;font:16px/1.5 system-ui}
+header{letter-spacing:3px;font:bold 13px monospace;border-bottom:1px solid #9aafa6;padding-bottom:16px}
+h1{font:normal clamp(40px,6vw,68px) Georgia;margin:24px 0}
+main{display:grid;grid-template-columns: minmax(270px,1fr) 1.25fr 1.25fr;gap:24px}
+form,section{min-width:0}label{display:block;font-weight:600}
+input,select,button{font:inherit;padding:11px;border-radius:9px;width:100%;border:1px solid #adbbb0;background:white;color:inherit;margin:5px 0 16px}
+button{cursor:pointer;color:white;background:#15584c;border:none;font-weight:bold}
+button:disabled{opacity:.45;cursor:default}
+section{background:#e4e9df;border-radius:18px;padding:18px;align-self:start}
+canvas{width:100%;display:block}p{margin:6px 0 14px}small{display:block}a{color:inherit}
+#map{touch-action:none;cursor:grab;background:#ccdbd2;border-radius:8px}
+#map:active{cursor:grabbing}
+h2{font:normal 26px Georgia;margin:0 0 12px}
+.tools{display:flex;gap:8px;margin-top:6px}
+.tools button{width:auto;flex:1}
+#frame{margin-top:14px}
+#status,#info{overflow-wrap:anywhere;font-size:14px}
+@media(max-width:950px){main{grid-template-columns:minmax(260px,1fr) 1.4fr}form{grid-row:span 2}}
+@media(max-width:660px){main{display:block}body{padding-top:22px}}
+</style>
+<header>FIELD STUDIES / 01</header>
+<h1>Terrain to STL</h1>
+<main>
+<form id="settings">
+<label>Google Maps link or coordinates
+<input id="place" required value="46.8523, -121.7603"></label>
+<p>Try Mount Rainier above, or paste latitude, longitude. For a short share link, open it in Maps first and copy the coordinates.</p>
+<label>Area across
+<select id="area"><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option><option value="5000">5 km</option><option value="10000">10 km</option><option value="15000" selected>15 km</option><option value="30000">30 km</option><option value="60000">60 km</option><option value="100000">100 km</option></select></label>
+<label>Elevation source
+<select id="source"><option value="auto">Auto · prefer USGS in the US</option><option value="usgs">USGS 3DEP only</option><option value="world">Mapzen · worldwide</option></select></label>
+<button type="button" id="frame">Show map</button>
+<label>Mesh resolution
+<select id="mesh"><option value="64">Draft · 64 × 64 · 0.45 MB</option><option value="128" selected>Standard · 128 × 128 · 1.7 MB</option><option value="256">Fine · 256 × 256 · 6.7 MB</option></select></label>
+<label>Print width (mm)<input type="number" id="width" min="40" max="200" value="100" required></label>
+<label>Vertical exaggeration
+<select id="factor"><option value="auto" selected>Auto · boost low relief</option><option>0.5×</option><option>1×</option><option>2×</option><option>4×</option><option>8×</option><option>12×</option><option>16×</option></select></label>
+<small>Auto aims for at least 12 mm of relief per 100 mm of width, up to 12×. Choose 1× for true scale.</small>
+</form>
+<section>
+<h2>Frame the print</h2>
+<canvas id="map" width="512" height="512" tabindex="0" aria-label="North-up hillshade. Drag or use arrow keys to move. Use plus or minus to zoom."></canvas>
+<div class="tools"><button id="out" aria-label="Zoom out">−</button><button id="reset">Recenter</button><button id="in" aria-label="Zoom in">+</button></div>
+<small>Drag the terrain under the square. Use + or − to change the area across. North is up.</small>
+<p id="info" role="status">Choose Show map to start framing, or load terrain directly.</p>
+<button id="load" form="settings">Load terrain</button>
+</section>
+<section>
+<h2>Print preview</h2>
+<canvas id="preview" width="900" height="630" aria-label="Isometric terrain preview, north toward upper right"></canvas>
+<strong id="relief"></strong>
+<p id="status" role="status">Load terrain to preview your model. North points toward the upper right.</p>
+<button disabled id="save">Download STL</button>
+<small>Solid relief · 3 mm base · dimensions in mm</small>
+</section>
+</main>
+<p><small>Map and model requests send the area to <a href="https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer">USGS 3DEP</a> or AWS. The pasted link stays local. Data resolution varies. Finer meshes cannot restore missing detail. Global elevations from <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Sources and attribution</a></small></p>
+<script src="terrain.js"></script>
+</html>
